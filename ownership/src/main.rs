@@ -61,6 +61,16 @@ fn aliasing() {
     let num: &i32 = &v[2]; // immutable borrow
     // v.push(4); // mutable borrow fails because already immutably borrowed above
     println!("Third element is {}", *num);
+    v.push(4); // works because ownership regained
+}
+
+fn permissions() {
+    let mut v: Vec<i32> = vec![1, 2, 3];    // v init RWO
+    let num: &i32 = &v[2];                  // v bor R | num init RO | *num init R
+
+    println!("Third element is {}", *num);  // v exp RWO | num loss - | *num loss -
+    // println!("Again, the third element is {}", *num); // num loss here instead of above
+    v.push(4);                              // v loss -
 }
 
 fn greet(g1: &String, g2: &String) {
@@ -86,4 +96,5 @@ fn main() {
     dereference();
     imp_exp_dereference();
     aliasing();
+    permissions();
 }
