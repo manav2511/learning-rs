@@ -73,6 +73,28 @@ fn permissions() {
     v.push(4);                              // v loss -
 }
 
+fn mut_references() {
+    let mut v: Vec<i32> = vec![1, 2, 3];    // v init RWO
+
+    let num: &mut i32 = &mut v[2];          // v bor - | num init RO | *num init RW
+
+    *num += 1;
+    println!("Third element is {}", *num);  // v exp RWO | num loss - | *num loss -
+                                            // num and *num dropped after usage ends (NLL)
+
+    println!("Vector is now {:?}", v);      // v loss -
+}
+
+fn mut_references_downgrade() {
+    let mut v: Vec<i32> = vec![1, 2, 3];
+
+    let num: &mut i32 = &mut v[2];          // *num init RW
+
+    let num2: &i32 = &*num;                 // *num bor R | *num2 init R (downgrade to read-only)
+
+    println!("{} {}", *num, *num2);         // voila! can access both together
+}
+
 fn greet(g1: &String, g2: &String) {
     println!("{} {}", g1, g2);
 }
@@ -97,4 +119,7 @@ fn main() {
     imp_exp_dereference();
     aliasing();
     permissions();
+    mut_references();
+    mut_references();
+    mut_references_downgrade();
 }
