@@ -88,11 +88,25 @@ fn mut_references() {
 fn mut_references_downgrade() {
     let mut v: Vec<i32> = vec![1, 2, 3];
 
-    let num: &mut i32 = &mut v[2];          // *num init RW
+    let num: &mut i32 = &mut v[2];          // *num init rw
 
-    let num2: &i32 = &*num;                 // *num bor R | *num2 init R (downgrade to read-only)
+    let num2: &i32 = &*num;                 // *num bor r | *num2 init r (downgrade to read-only)
 
+    // *num += 1;                           // not possible since W permission gone
+ 
     println!("{} {}", *num, *num2);         // voila! can access both together
+}
+
+fn ascii_capitalise(v: &mut Vec<char>) {
+    let c = &v[0];
+
+    if c.is_ascii_lowercase() {
+        let up = c.to_ascii_uppercase();
+
+        v[0] = up;
+    } else {
+        println!("Already capitalised: {:?}", v);
+    }
 }
 
 fn greet(g1: &String, g2: &String) {
@@ -122,4 +136,9 @@ fn main() {
     mut_references();
     mut_references();
     mut_references_downgrade();
+
+    let small: &mut Vec<char> = &mut vec!['t', 'h', 'e'];
+    let big: &mut Vec<char> = &mut vec!['T', 'h', 'e'];
+    ascii_capitalise(small);
+    ascii_capitalise(big);
 }
