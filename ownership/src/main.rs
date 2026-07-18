@@ -109,6 +109,15 @@ fn ascii_capitalise(v: &mut Vec<char>) {
     }
 }
 
+// lifetime puzzle 'c is actually 'a or 'b
+fn first_or<'a>(strings: &'a Vec<String>, default: &'a String) -> &'a String {
+    if strings.len() > 0 {
+        &strings[0]
+    } else {
+        default
+    }
+}
+
 fn greet(g1: &String, g2: &String) {
     println!("{} {}", g1, g2);
 }
@@ -141,4 +150,11 @@ fn main() {
     let big: &mut Vec<char> = &mut vec!['T', 'h', 'e'];
     ascii_capitalise(small);
     ascii_capitalise(big);
+
+    let strings = vec![];
+    let default = String::from("default");
+    let s = first_or(&strings, &default);
+    // drop(default); // can't drop here because lifetime tied to s
+    println!("{}", s);
+    drop(default); 
 }
